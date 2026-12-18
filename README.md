@@ -1,12 +1,12 @@
 # MG67 Moto Simulator · Portfolio Edition 1.0
 
-[English](README.en.md) · [Галерея](docs/portfolio/GALLERY.md) · [Кейс](docs/portfolio/CASE_STUDY.md) · [Как устроен проект](docs/portfolio/INTERVIEW_GUIDE.md)
+**[Играть в браузере](https://mg67.ru/moto-simulator/)** · [English](README.en.md) · [Галерея](docs/portfolio/GALLERY.md) · [Кейс](docs/portfolio/CASE_STUDY.md) · [Как устроен проект](docs/portfolio/INTERVIEW_GUIDE.md)
 
 Два способа посмотреть на дорогу из шлема. В мотосимуляторе можно проехать горный перевал. В Moto Academy — остановить ситуацию, выбрать действие и увидеть с другой камеры, что в этот момент было закрыто от водителя.
 
 ![Главное меню MG67](docs/portfolio/images/home.jpg)
 
-**Автор — Глеб Симдянкин** · [GitHub](https://github.com/Skobius/mg67-moto-simulator) · [План размещения](DEPLOYMENT.md).
+**Автор — Глеб Симдянкин** · [GitHub](https://github.com/Skobius/mg67-moto-simulator) · [Размещение](DEPLOYMENT.md).
 
 ## Быстрый старт
 

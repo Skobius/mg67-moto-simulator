@@ -59,7 +59,7 @@ if(process.argv[2]){
     cursor=end+2+(+size)
   }
 }
-const allowed=new Set('127.0.0.1 localhost registry.npmjs.org github.com www.github.com vite.dev threejs.org www.w3.org www.consultant.ru dmv.ny.gov creativecommons.org polyhaven.com opencollective.com tidelift.com sponsors.ossfriends.com feross.org www.patreon.com docs.github.com cli.github.com nginx.org www.dmv.ca.gov www.gov.uk moto-a74.ru'.split(' '))
+const allowed=new Set('127.0.0.1 localhost mg67.ru registry.npmjs.org github.com www.github.com vite.dev threejs.org www.w3.org www.consultant.ru dmv.ny.gov creativecommons.org polyhaven.com opencollective.com tidelift.com sponsors.ossfriends.com feross.org www.patreon.com docs.github.com cli.github.com nginx.org www.dmv.ca.gov www.gov.uk moto-a74.ru'.split(' '))
 for(const d of domains)if(!allowed.has(d))console.log('unclassified domain',d.length,'chars',createHash('sha256').update(d).digest('hex').slice(0,8))
 console.log({count,bytes,largest,binary,domains:domains.size,otherDomainCount:[...domains].filter(d=>!allowed.has(d)).length,alerts:[...alerts]})
 if(alerts.size||[...domains].some(d=>!allowed.has(d)))process.exitCode=1

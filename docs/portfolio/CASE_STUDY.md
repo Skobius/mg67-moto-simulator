@@ -1,6 +1,6 @@
 # MG67 Moto Simulator · от серпантина к учебному перекрёстку
 
-[Меню](images/home.jpg) · [Заезд](images/alpine.jpg) · [Десять упражнений](images/catalog.jpg) · [Сценарий записи](DEMO.md)
+**[Играть](https://mg67.ru/moto-simulator/)** · [Меню](images/home.jpg) · [Заезд](images/alpine.jpg) · [Десять упражнений](images/catalog.jpg) · [Сценарий записи](DEMO.md)
 
 ## Проблема
 

@@ -1,6 +1,6 @@
 # MG67 Moto Simulator · Portfolio Edition 1.0
 
-[Русский](README.md) · [Gallery](docs/portfolio/GALLERY.md) · [Case study in Russian](docs/portfolio/CASE_STUDY.md)
+**[Play in your browser](https://mg67.ru/moto-simulator/)** · [Русский](README.md) · [Gallery](docs/portfolio/GALLERY.md) · [Case study in Russian](docs/portfolio/CASE_STUDY.md)
 
 A browser motorcycle game with a second mode for reviewing road decisions. The interface and lessons are in Russian. Created by Глеб Симдянкин with OpenAI Codex.
 

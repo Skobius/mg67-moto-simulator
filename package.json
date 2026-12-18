@@ -1,0 +1,29 @@
+{
+  "name": "mg67-moto-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.mjs",
+    "e2e": "node tests/ride.mjs",
+    "test:academy": "node tests/academy.mjs",
+    "test:handling": "node tests/handling.mjs",
+    "test:keyboard": "node tests/keyboard.mjs",
+    "test:graphics": "node tests/graphics.mjs",
+    "test:release": "node tests/release.mjs",
+    "test:routes": "node tests/route-ride.mjs autumn && node tests/route-ride.mjs north",
+    "test:visual": "node tests/visual.mjs"
+  },
+  "dependencies": {
+    "three": "~0.183.0"
+  },
+  "devDependencies": {
+    "@types/three": "~0.183.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "playwright": "^1.58.0"
+  }
+}

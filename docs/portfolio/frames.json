@@ -1,0 +1,199 @@
+{
+  "browser": "Chrome 157.0.8103.79",
+  "viewport": "1440×810",
+  "sections": "catalog, results @ 1440×1950, cropped to panel",
+  "timings": [
+    {
+      "id": "001",
+      "raf": 113.7542753887827,
+      "p95": 16.399999999999636,
+      "frames": 296
+    },
+    {
+      "id": "002",
+      "raf": 120.10283564821732,
+      "p95": 8.599999999998545,
+      "frames": 313
+    },
+    {
+      "id": "003",
+      "raf": 54.9894251095473,
+      "p95": 26.69999999999709,
+      "frames": 143
+    },
+    {
+      "id": "004",
+      "raf": 120.30132984415707,
+      "p95": 8.60000000000582,
+      "frames": 313
+    },
+    {
+      "id": "005",
+      "raf": 88.52949066637721,
+      "p95": 16.800000000017462,
+      "frames": 231
+    },
+    {
+      "id": "006",
+      "raf": 87.32286480275756,
+      "p95": 17,
+      "frames": 228
+    },
+    {
+      "id": "007",
+      "raf": 75.37784579514901,
+      "p95": 25.599999999976717,
+      "frames": 197
+    },
+    {
+      "id": "008",
+      "raf": 88.40713406485959,
+      "p95": 16.900000000023283,
+      "frames": 230
+    },
+    {
+      "id": "009",
+      "raf": 88.66395220518206,
+      "p95": 33.29999999998836,
+      "frames": 233
+    },
+    {
+      "id": "010",
+      "raf": 120.26897213996793,
+      "p95": 8.599999999976717,
+      "frames": 313
+    }
+  ],
+  "orders": {
+    "001": 4,
+    "002": 4,
+    "003": 3,
+    "004": 4,
+    "005": 4,
+    "006": 4,
+    "007": 3,
+    "008": 4,
+    "009": 4,
+    "010": 4
+  },
+  "shots": [
+    {
+      "name": "home",
+      "title": "Меню",
+      "time": null,
+      "camera": "garage"
+    },
+    {
+      "name": "catalog",
+      "title": "Каталог",
+      "time": null,
+      "camera": null
+    },
+    {
+      "name": "001-question",
+      "title": "Как поступите в этой ситуации?",
+      "time": "0.000",
+      "camera": "rider"
+    },
+    {
+      "name": "001-report",
+      "title": "Разбор · Перекрёсток",
+      "time": "1.908",
+      "camera": "rider"
+    },
+    {
+      "name": "001-rider-view",
+      "title": "Мотоциклист · Перекрёсток",
+      "time": "0.833",
+      "camera": "rider"
+    },
+    {
+      "name": "002-motion-hold",
+      "title": "Припаркованные автомобили · Только сместиться",
+      "time": "1.920",
+      "camera": "rider"
+    },
+    {
+      "name": "002-comparison",
+      "title": "Сравнение · Припаркованные автомобили",
+      "time": "2.250",
+      "camera": "rider"
+    },
+    {
+      "name": "003-motion-accelerate",
+      "title": "Дистанция и обзор дороги · Сблизиться",
+      "time": "1.435",
+      "camera": "rider"
+    },
+    {
+      "name": "003-plan",
+      "title": "Схема · Дистанция и обзор дороги",
+      "time": "1.589",
+      "camera": "plan"
+    },
+    {
+      "name": "004-motion-hold",
+      "title": "После дождя · Сохранить темп",
+      "time": "1.434",
+      "camera": "rider"
+    },
+    {
+      "name": "005-plan-view",
+      "title": "Сверху · Рядом с крупным транспортом",
+      "time": "9.758",
+      "camera": "plan"
+    },
+    {
+      "name": "006-motion-accelerate",
+      "title": "Плотный поток · Опережать поток",
+      "time": "1.435",
+      "camera": "rider"
+    },
+    {
+      "name": "007-motion-hold",
+      "title": "Дорога за городом · Начать обгон",
+      "time": "1.435",
+      "camera": "rider"
+    },
+    {
+      "name": "008-motion-hold",
+      "title": "Улица с дворами · Сохранить ход",
+      "time": "1.435",
+      "camera": "rider"
+    },
+    {
+      "name": "009-motion-hold",
+      "title": "Переход на проспекте · Сохранить скорость",
+      "time": "1.946",
+      "camera": "rider"
+    },
+    {
+      "name": "010-motion-late",
+      "title": "Темп движения · Ждать стоп-сигнала",
+      "time": "1.435",
+      "camera": "rider"
+    },
+    {
+      "name": "results",
+      "title": "Итоги курса",
+      "time": null,
+      "camera": null
+    },
+    {
+      "name": "garage",
+      "title": "Гараж",
+      "time": null,
+      "camera": "garage"
+    }
+  ],
+  "ride": {
+    "camera": "chase",
+    "metres": {
+      "alpine": 876.53,
+      "autumn": 196.29,
+      "north": 196.96
+    },
+    "reference": "First telemetry sample before screenshot. See HUD clock in each image."
+  },
+  "touch": "390×844, rider camera, lesson 009, t=0"
+}

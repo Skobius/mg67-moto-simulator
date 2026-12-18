@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG67 Moto Simulator</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<div id="loading" role="status" style="position:fixed;inset:0;z-index:100;text-align:center;justify-items:center;padding:5vw;display:grid;place-content:center;background:#101217;color:#eee;font:bold italic 14px Arial;letter-spacing:.13em">
+  <strong style="font:900 italic 46px Arial;letter-spacing:-.06em">MG<span style="color:#f82b31">67</span></strong>
+  MOTO SIMULATOR
+  <progress aria-label="Загрузка" style="margin-top:24px;accent-color:#ff921b"></progress>
+  <p id="status">Загрузка…</p>
+  <button hidden id="reload" style="padding:12px">Обновить страницу</button>
+</div>
+<script type="module" src="/src/start.ts"></script>
+</body>
+</html>

@@ -188,3 +188,6 @@
 #academy #project-info p{color:#d7dce3}
 #academy #project-info .primary{box-shadow:none;background:#ff931f;color:#141519;padding:.75em 2em}
 #academy select:focus-visible{outline:3px solid white;outline-offset:3px}
+#academy #project-info form{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+#project-info a{color:#ffb459;text-underline-offset:.25em}
+#project-info a:focus-visible{outline:2px solid white;outline-offset:4px}

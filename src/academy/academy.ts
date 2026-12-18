@@ -85,9 +85,9 @@ export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,r
         <p>Если движение прерывается, выберите низкое качество графики. Оно снижает разрешение и дальность прорисовки.</p>
         <p>В Академии нажмите на экранную кнопку или пробел, когда заметите риск. После выбора сравните варианты в повторе.</p>
         <p class="disclaimer">${disclaimer}</p>
-        <p>Идея, постановка задач и оценка управления — автор проекта MG67. Разработка с OpenAI Codex. Название модели GPT-6.3 Astra указано со слов автора.</p>
+        <p>Автор проекта — <strong>Глеб Симдянкин</strong>. Идея, постановка задач и оценка управления. Разработка с OpenAI Codex. Название модели GPT-6.3 Astra указано со слов автора.</p>
         <small>TypeScript · Three.js · WebGL 2 · Web Audio · Vite · Playwright</small>
-        <form method="dialog"><button class="primary">Закрыть</button></form>
+        <form method="dialog"><a href="https://github.com/Skobius/mg67-moto-simulator" target="_blank" rel="noopener noreferrer">Исходный код на GitHub ↗</a><button class="primary">Закрыть</button></form>
       </dialog>
     </div>`)
     el('about').onclick=()=>(el('project-info') as HTMLDialogElement).showModal()

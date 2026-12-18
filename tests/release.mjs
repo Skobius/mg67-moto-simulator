@@ -40,6 +40,8 @@ try{
   await p.goto(url)
   await p.waitForSelector('[data-phase=menu]')
   await tap('#about');await fits('#project-info');await shot('about')
+  assert.match(await p.innerText('#project-info'),/Глеб Симдянкин/)
+  assert.equal(await p.getAttribute('#project-info a','href'),'https://github.com/Skobius/mg67-moto-simulator')
   await tap('#project-info button');await tap('#training');await fits()
   await tap('[data-begin="009"]');await tap('#notice');await state('question')
   await fits();await shot('phone');await tap('[data-choice=slow]');await tap('#continue')

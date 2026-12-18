@@ -2,7 +2,7 @@
 
 [Русский](README.md) · [Gallery](docs/portfolio/GALLERY.md) · [Case study in Russian](docs/portfolio/CASE_STUDY.md)
 
-A browser motorcycle game with a second mode for reviewing road decisions. The interface and lessons are in Russian. A live URL is pending owner approval.
+A browser motorcycle game with a second mode for reviewing road decisions. The interface and lessons are in Russian. Created by Глеб Симдянкин with OpenAI Codex.
 
 ![Summer ride](docs/portfolio/images/alpine.jpg)
 

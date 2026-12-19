@@ -84,20 +84,24 @@ export function hud(ride:Ride,reset:()=>void,home:()=>void){
   const button=root.querySelector('button')!
   button.onclick=()=>{if(ride.phase==='paused')ride.pause();else reset();button.blur()}
   el('home').onclick=home
+  function write(id:string,value:string){
+    const node=el(id)
+    if(node.textContent!==value)node.textContent=value
+  }
   let last=''
-  let best=Infinity
+  let best=Infinity,lastMap=-1
   return (muted:boolean,force=false)=>{
     const b=ride.bike,done=ride.phase==='finished'
-    el('muted').hidden=!muted
+    if(el('muted').hidden===muted)el('muted').hidden=!muted
     if(!force&&last===ride.phase&&last!=='riding')return
     const {gear,rpm}=transmission(b.speed,b.spec.top)
-    el('speed').textContent=String(Math.round(b.speed*3.6))
-    el('gear').textContent=String(gear)
+    write('speed',String(Math.round(b.speed*3.6)))
+    write('gear',String(gear))
     el('revs').style.strokeDasharray=(rpm/100)+' 100'
     const index=sectorAt(ride.s),timed=ride.mode==='Time Attack'
-    el('stage').textContent='Участок '+(index+1)+'/'+sectors.length
-    el('sector').textContent=sectors[index][1]+'   /   '+distance(length-ride.s)+' до финиша'
-    el('timer').textContent=timed?clock(ride.total):'Свободная поездка'
+    write('stage','Участок '+(index+1)+'/'+sectors.length)
+    write('sector',sectors[index][1]+'   /   '+distance(length-ride.s)+' до финиша')
+    write('timer',timed?clock(ride.total):'Свободная поездка')
     const shield=ride.protection>0
     const incident=el('incident')
     incident.hidden=ride.phase!=='riding'||(!shield&&!ride.penalty)
@@ -126,7 +130,10 @@ export function hud(ride:Ride,reset:()=>void,home:()=>void){
       button.textContent=done?'Ещё заезд  ·  R':'Продолжить  ·  Esc'
       button.focus({preventScroll:true})
     }
-    drawMap()
+    if(force||last!==ride.phase||Math.abs(ride.elapsed-lastMap)>=1/30){
+      drawMap()
+      lastMap=ride.elapsed
+    }
     last=ride.phase
   }
 }

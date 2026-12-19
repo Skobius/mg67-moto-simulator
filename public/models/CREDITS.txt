@@ -1,0 +1,39 @@
+MG67 Moto Simulator | Motorcycle artwork
+
+Adventure Motorcycle by vinish.dev
+https://models.vinish.dev/motorcycles/adventure-motorcycle.glb
+
+Sport Motorcycle by vinish.dev
+https://models.vinish.dev/motorcycles/sport-motorcycle.glb
+
+Enduro Motorcycle by vinish.dev
+https://models.vinish.dev/motorcycles/enduro-motorcycle.glb
+
+Source collection https://vinish.dev/free-3d-models/motorcycles
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Original GLB files with embedded textures, renamed for local distribution.
+MG67 changes at runtime include orientation, material tuning, lights,
+wheel and steering animation, hidden side stands, Adventure graphics and
+luggage fittings. Opaque constant finishes are batched per rigid node.
+The first-person cockpit and fallback rider are MG67 additions.
+
+Motorcycle Racer Character from Mint
+https://mint.gg/free-3d-models/motorcycle-racer-character
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The unmodified GLB is stored as rider.glb. MG67 adds skeletal skinning,
+three fitted poses, procedural movement, texture resizing and suit graphics
+at runtime.
+
+Alpine Pass scenery, adapted locally for MG67
+Norway Spruce v1 by tevy, CC0 1.0
+https://tevy.dev/models/norway-spruce
+Boulder 01 by Rico Cilliers, Rock Moss Set 01 by Kless Gyzen, CC0 1.0
+https://polyhaven.com/a/boulder_01
+https://polyhaven.com/a/rock_moss_set_01
+3DEP data courtesy of the U.S. Geological Survey (public domain).
+Terrain Tiles accessed on 2026-12-18 from https://registry.opendata.aws/terrain-tiles/
+Heights transformed into fictional scenery. See ASSETS.md in the repository.

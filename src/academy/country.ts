@@ -1,14 +1,16 @@
 import * as T from 'three'
 import {Surface,canvasMap,random} from '../graphics.ts'
-import type {Surfaces} from '../materials.ts'
+import type {SharedSurfaces} from '../materials.ts'
 import {daylight} from './city.ts'
 import {bend,hole} from './distance.ts'
-import {car} from '../vehicles.ts'
+import {saloon,driveCar} from '../fleet.ts'
+import type {loadFir} from '../fir.ts'
+import {masonry} from './avenue.ts'
 import {shadows} from './transport.ts'
-import {pine,herbs,spruces,shrubs} from '../vegetation.ts'
+import {herbs,shrubs} from '../vegetation.ts'
 import {Batch} from '../world.ts'
 
-export function country(scene:T.Scene,m:Surfaces,exit=false){
+export function country(scene:T.Scene,m:SharedSurfaces,exit:boolean,near:Awaited<ReturnType<typeof loadFir>>){
   const sun=daylight(scene,m),rnd=random(904)
   const surface=(geo:T.BufferGeometry,mat:T.Material)=>{
     const mesh=new T.Mesh(geo,mat)
@@ -16,7 +18,7 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
   }
   const asphalt=new T.MeshStandardMaterial({map:m.asphalt,normalMap:m.normal,roughnessMap:m.rough,
     normalScale:new T.Vector2(.47,.47),roughness:.89,color:0xa6a7af})
-  const stripe=new T.MeshStandardMaterial({color:0xe9e6d9})
+  const stripe=masonry(m.asphalt,'paint')
   function strip(x:number,width:number,y:number,mat:T.Material,from=120,to=-120){
     const road=new Surface()
     for(let z=from;z>=to;z--){
@@ -33,7 +35,7 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
   const meadow=new T.MeshStandardMaterial({map:m.ground,vertexColors:true,side:T.DoubleSide})
   const trees=new T.Group();scene.add(trees)
   const instances=new Map<T.BufferGeometry,{mat:T.Material,matrices:T.Matrix4[],colors:T.Color[]}>()
-  const forest=new Batch(),near=spruces(m.bark),far=[pine(),pine(1),pine(2)],bush=shrubs(),grass=herbs()
+  const forest=new Batch(),far=near.far,bush=shrubs(),grass=herbs()
   const box=new T.BoxGeometry(),leaf=new T.MeshStandardMaterial({roughness:.87})
   const dummy=new T.Object3D()
   function place(g:T.BufferGeometry,x:number,y:number,z:number,w:number,h:number,d:number,color:number,rot=0){
@@ -49,7 +51,7 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
     for(let z=120;z>=-120;z-=2){
       for(let j=0;j<=32;j++){
         const d=5.1+j*2
-        land.vertex([bend(z)+k*d,height(d,z),z],d/5,z/5,new T.Color(0x9aba5e).multiplyScalar(1+rnd()))
+        land.vertex([bend(z)+k*d,height(d,z),z],d/5,z/5,new T.Color(0xb6b779).multiplyScalar(1+rnd()))
       }
     }
     surface(land.grid(33),meadow)
@@ -58,8 +60,8 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
       if(exit&&k<0&&Math.abs(z)<6)continue
       const h=5+rnd()*11
       const tint=new T.Color(0xe4f7dc).multiplyScalar(.69+rnd()*.65),yaw=rnd()*6.28
-      if(d<15)forest.put(near.stem,[x,y,z],[h,h,h],yaw)
-      forest.put(d<15?near.crowns[i%3]:far[i%3],[x,y,z],[h,h,h],yaw,tint)
+      if(d<12)forest.put(near.stem,[x,y,z],[h,h,h],yaw)
+      forest.put(d<12?near.crowns[i%3]:far[i%3],[x,y,z],[h,h,h],yaw,tint)
     }
     for(let i=0;i<1800;i++){
       const z=119-rnd()*238,d=5.19+rnd()**2*5.1,x=bend(z)+k*d
@@ -81,16 +83,30 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
     a.matrices.forEach((v,i)=>{mesh.setMatrixAt(i,v);mesh.setColorAt(i,a.colors[i])})
     mesh.castShadow=true;mesh.receiveShadow=true;trees.add(mesh)
   }
-  for(let j=-4;j<=4;j++){
-    const ridge=surface(new T.IcosahedronGeometry(1,2),new T.MeshStandardMaterial({color:0x748476,flatShading:true}))
-    ridge.position.set(j*31,-19,-135+rnd()*25);ridge.scale.set(54,34+rnd()*26,34)
+  // Continuous, layered ridges beyond the tree line. No cliff meshes in the road.
+  const rock=new T.MeshStandardMaterial({map:m.gravel,vertexColors:true,side:T.DoubleSide})
+  for(const band of [0,1]){
+    const ridge=new Surface()
+    for(let i=0;i<28;i++){
+      const v=i/27
+      for(let j=0;j<=140;j++){
+        const x=(j-70)*2.65
+        const h=26+band*14+Math.cos(x*.054+band*5)*8+Math.sin(x*.213+band)*2+Math.cos(x*.09)*3
+        const y=-14+v*(h+8*Math.sin(v*Math.PI)+rnd()*2)
+        const z=-90-45*v-38*band+Math.sin(x*.26+v*5)*2
+        ridge.vertex([x,y,z],x*.078,y*.071,
+          new T.Color(band?0xb5b7ba:0x657657).multiplyScalar(.73+v*.49))
+      }
+    }
+    surface(ridge.grid(141),rock)
   }
   if(exit){
     const road=surface(new T.BoxGeometry(58,.04,7),asphalt)
     road.position.set(-33,-.011,0)
     for(const z of [-4,4]){
-      const fence=surface(new T.BoxGeometry(39,.72,.12),new T.MeshStandardMaterial({color:0x866044}))
-      fence.position.set(-28,.36,z)
+      const timber=new T.MeshStandardMaterial({color:0xa58868,map:m.bark})
+      for(const y of [.24,.61])surface(new T.BoxGeometry(39,.117,.099),timber).position.set(-28,y,z)
+      for(let i=0;i<16;i++)surface(new T.BoxGeometry(.145,.85,.132),timber).position.set(-8.5-i*2.6,.392,z+.08)
     }
     return sun
   }
@@ -104,6 +120,11 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
       }
       c.closePath();c.fillStyle=['#98928a','#635950','#362e29','#191a1d'][j];c.fill()
     }
+    for(let i=0;i<2900;i++){
+      const a=rnd()*Math.PI*2,r=rnd()**.5*205
+      c.fillStyle=r>167?'#cabdb482':r>154?'#615043aa':'#66625964'
+      c.fillRect(Math.cos(a)*r,Math.sin(a)*r,1+rnd()*6,1+rnd()*4)
+    }
     for(let i=0;i<430;i++){
       const a=rnd()*Math.PI*2,r=rnd()*226
       c.fillStyle=r>160?'#c3aea3':'#493e38'
@@ -112,10 +133,11 @@ export function country(scene:T.Scene,m:Surfaces,exit=false){
   })
   const damage=surface(new T.PlaneGeometry(hole.rx*2.15,hole.rz*2.15),new T.MeshStandardMaterial({map:patch,alphaTest:.5}))
   damage.rotation.x=-Math.PI/2;damage.position.set(hole.x,.014,hole.z)
-  const other=car(1);shadows()(other,3.54,6.42);scene.add(other)
+  const other=saloon(1);shadows()(other,3.54,6.42);scene.add(other)
   return (z:number,t:number)=>{
     const q=t*12-18
     other.position.set(bend(q)-2,0,q);other.rotation.y=Math.PI
+    driveCar(other,q,0,false)
     sun(z)
   }
 }

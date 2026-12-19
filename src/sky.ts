@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {Surface,noise,random} from './graphics.ts'
+import {autumn,winter} from './routes.ts'
 import {frame} from './route.ts'
+import {ranges,type loadRelief} from './ranges.ts'
 
 const vertexShader=`
 varying vec3 world;
@@ -30,7 +32,7 @@ vec3 glare(vec3 d){
  float r=length(d-sun);
  return vec3(1.,.57,.2)*(.37*exp(-r*10.)+.65*exp(-r*41.));
 }`
-export function landscape(scene:T.Scene,panorama:T.Texture){
+export function landscape(scene:T.Scene,panorama:T.Texture,relief?:Awaited<ReturnType<typeof loadRelief>>,stone?:T.Texture){
   const rand=random(324)
   const grain=new T.DataTexture(Uint8Array.from({length:65536},()=>rand()*255),256,256,T.RedFormat)
   grain.magFilter=grain.minFilter=T.LinearFilter
@@ -97,7 +99,8 @@ export function landscape(scene:T.Scene,panorama:T.Texture){
       col=mix(col,mist+vec3(.15,.102,.056),cloudbank*smoothstep(.34,.62,v+cracks*.21)*.48);
       gl_FragColor=vec4(col+glare(d)*.79,1.);
     }`})
-  for(const [radius,base,height] of [[5100,105,719],[3100,-83,465],[1780,-154,317]]){
+  if(relief&&stone)ranges(scene,relief,uniforms,common,stone)
+  else for(const [radius,base,height] of [[5100,105,719],[3100,-83,465],[1780,-154,317]]){
     // Separate bounds allow frustum culling on the back of the massif.
     for(let slice=0;slice<12;slice++){
       const surf=new Surface(),cols=radius>4000?111:58
@@ -151,6 +154,46 @@ export function landscape(scene:T.Scene,panorama:T.Texture){
       vec3 mist=mix(vec3(.51,.514,.613),haze(d),.43);
       gl_FragColor=vec4(mix(c,mist,fog)+glare(d)*.5,1.);
     }`})
+  if(relief){
+    valley.defines={AUTUMN:Number(autumn),WINTER:Number(winter)}
+    valley.vertexShader=vertexShader.replace('rockCoord=position;', 'rockCoord=vec3(uv,0.);')
+    valley.fragmentShader=common+`
+    void main(){
+      vec3 d=normalize(world-cameraPosition);
+      vec3 normal=normalize(cross(dFdx(world),dFdy(world)));
+      vec2 p=world.xz*.084+vec2(.073,-.052)*world.y;
+      float stand=fbm(p*.34),tree=fbm(p*3.+stand);
+      float light=smoothstep(-.28,.82,dot(normal,sun)+tree-.54);
+      vec3 color=mix(vec3(.021,.071,.074),vec3(.204,.226,.098),smoothstep(.26,.85,stand));
+      vec3 nearTint=vec3(.23,.243,.142);
+      #if AUTUMN
+        color=mix(color,vec3(.47,.237,.081),smoothstep(.38,.76,stand+.14*tree));
+        nearTint=vec3(.285,.192,.099);
+      #elif WINTER
+        float cover=smoothstep(.57,.98,normal.y+stand*.34+world.y*.00086+tree*.42-.29);
+        color=mix(color,vec3(.68,.76,.82),cover);
+        nearTint=vec3(.72,.76,.83);
+      #endif
+      color*= (.42+tree*1.01)*(.61+light*.85);
+      float dist=length(world-cameraPosition);
+      vec3 mist=mix(vec3(.43,.5,.61),haze(d),.32);
+      float vapour=(1.-smoothstep(6.,59.,abs(world.y+54.+(stand-.5)*88.)))*smoothstep(.36,.8,tree);
+      vec3 farColor=mix(color,mist,1.-exp(-min(dist,1560.)*.00055))+glare(d)*.46+vapour*.125;
+      // Match the near hillside's FogExp2 along the 95 m overlap, then
+      // transition to the lighter aerial perspective of the far bank.
+      float depth=(viewMatrix*vec4(world,1.)).z*mix(.00184,.00142,day);
+      vec3 air=mix(vec3(.62,.65,.72),vec3(.675,.77,.843),day);
+      #if AUTUMN
+        depth=(viewMatrix*vec4(world,1.)).z*mix(.00143,.00126,day);
+        air=mix(vec3(.74,.714,.706),vec3(.769,.824,.843),day);
+      #elif WINTER
+        depth=(viewMatrix*vec4(world,1.)).z*mix(.00142,.00119,day);
+        air=mix(vec3(.694,.757,.835),vec3(.757,.831,.898),day);
+      #endif
+      vec3 hillside=mix(nearTint*(.78+.46*tree),air,1.-exp(-depth*depth));
+      gl_FragColor=vec4(mix(hillside,farColor,smoothstep(98.,302.,rockCoord.x)),1.);
+    }`
+  }
   function update(cam:T.Camera){
     sky.position.copy(cam.position)
     for(const m of ridges){

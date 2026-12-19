@@ -1,11 +1,15 @@
 import * as T from 'three'
 import {motorcycle} from '../bike.ts'
+import {loadFir} from '../fir.ts'
+import {quality} from '../quality.ts'
+import {loadGrove} from '../grove.ts'
+import {minibus} from './van.ts'
 import {actors} from './actors.ts'
 import {bus,row} from './situations.ts'
-import type {Surfaces} from '../materials.ts'
+import type {SharedSurfaces} from '../materials.ts'
 import {city} from './city.ts'
 import {country} from './country.ts'
-import {truck,shadows,occupiedCar} from './transport.ts'
+import {shadows,occupiedCar} from './transport.ts'
 import {lesson,local} from './scenario.ts'
 import {parked} from './parking.ts'
 import {hole} from './distance.ts'
@@ -91,18 +95,20 @@ function analysisLayer(scene:T.Scene,id:string){
   }
 }
 
-export function classroom(renderer:T.WebGLRenderer,maps:Surfaces,id:string){
+export async function classroom(renderer:T.WebGLRenderer,maps:SharedSurfaces,id:string){
   const scene=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.04,320)
   const plan=new T.OrthographicCamera(-1,1,1,-1,.1,140)
   plan.up.set(0,0,-1)
   const street=id==='002',rural=id==='003',cross=id==='001'
-  const light=rural||id==='007'?country(scene,maps,id==='007'):city(scene,maps,street,id)
+  const light=rural||id==='007'
+    ?country(scene,maps,id==='007',await loadFir(maps.bark))
+    :city(scene,maps,street,id,await loadGrove(maps.bark))
   const haze=scene.fog
-  const rear=new T.WebGLRenderTarget(320,144)
+  const rear=quality()==='Low'?new T.WebGLRenderTarget(320,144):new T.WebGLRenderTarget(480,216)
   const rearCamera=new T.PerspectiveCamera(51,320/144,.15,150)
-  let rearAt=-Infinity
+  let rearAt=-Infinity,lastPose=-Infinity
   const bike=motorcycle('Enduro',rear.texture),cast=actors(scene,id),layer=analysisLayer(scene,id)
-  const van=cross?truck():null,park=street?occupiedCar():null
+  const van=cross?minibus():null,park=street?occupiedCar():null
   const shade=shadows()
   if(van){shade(van.root,3.88,8.9);scene.add(van.root)}
   if(park){shade(park.root,3.52,6.45);scene.add(park.root)}
@@ -112,6 +118,19 @@ export function classroom(renderer:T.WebGLRenderer,maps:Surfaces,id:string){
   panel.position.set(.25,-.36,-.57)
   const wheel=new T.Mesh(new T.TorusGeometry(.181,.025,12,48),new T.MeshStandardMaterial({color:0x11151c}))
   wheel.position.set(0,-.294,-.43);wheel.rotation.x=-.41
+  const trim=new T.MeshStandardMaterial({color:0x54606b,metalness:.45})
+  const hub=new T.Mesh(new T.CylinderGeometry(.066,.073,.06,24),panel.material)
+  hub.rotation.x=Math.PI/2;wheel.add(hub)
+  for(const k of [-1,1]){
+    const spoke=new T.Mesh(new T.BoxGeometry(.143,.039,.037),trim)
+    spoke.position.set(.109*k,-.016,0);spoke.rotation.z=-k*.19;wheel.add(spoke)
+    const rim=new T.Mesh(new T.TorusGeometry(.064,.006,6,32),trim)
+    rim.position.set(k*.079,-.235,-.53);rim.rotation.x=-.28
+    const dial=new T.Mesh(new T.CircleGeometry(.064,32),wheel.material)
+    const needle=new T.Mesh(new T.BoxGeometry(.005,.057,.003),new T.MeshBasicMaterial({color:0xf27236}))
+    needle.position.set(.014,.019,.005);needle.rotation.z=-.66
+    rim.add(dial,needle);dash.add(rim)
+  }
   dash.add(panel,wheel);eye.add(dash);scene.add(eye)
   function render(run:Attempt,time:number,camera:Camera){
     const f=run.at(time),{p,x,z,speed}=f,aspect=innerWidth/innerHeight
@@ -119,12 +138,16 @@ export function classroom(renderer:T.WebGLRenderer,maps:Surfaces,id:string){
     layer(run,f,top)
     van?.blink(f.t)
     const cab=id==='005',inside=driver&&(cross||cab||id==='008')
-    cast.update(f,inside)
+    cast.update(run,f,inside)
     park?.update(f.t,f.door)
     dash.visible=inside
     bike.root.position.set(x,0,z-.245)
     bike.root.rotation.y=-f.angle
-    bike.update(f.roll??0,(z-run.config.rider.decisionZ)/.334,f.braking,speed,camera==='rider')
+    const delta=time-lastPose
+    const steer=T.MathUtils.clamp((f.roll??0)*1.6,-1,1)
+    bike.update(f.roll??0,(z-run.config.rider.decisionZ)/.334,f.braking,speed,camera==='rider',false,steer,true,0,
+      delta<0||delta>.2?1:delta)
+    lastPose=time
     light(top?Math.max(14,z*.5):z,f.t)
     scene.fog=top?null:haze
     if(top){
@@ -151,7 +174,7 @@ export function classroom(renderer:T.WebGLRenderer,maps:Surfaces,id:string){
       }else{
         eye.position.set(x,1.72,z)
         eye.rotation.set(-.103-(f.braking?.012:0),-f.angle*.7,-f.angle*.18+(f.roll??0),'YXZ')
-        if(Math.abs(time-rearAt)>.16){
+        if(delta<0||Math.abs(time-rearAt)>.105){
           rearCamera.position.set(x,1.49,z+.24)
           rearCamera.rotation.set(-.092,Math.PI-f.angle,0,'YXZ')
           bike.root.visible=false
@@ -179,9 +202,11 @@ export function classroom(renderer:T.WebGLRenderer,maps:Surfaces,id:string){
     scene.traverse(o=>{
       if(o instanceof T.DirectionalLight)o.shadow.dispose()
       if(o instanceof T.InstancedMesh)o.dispose()
-      if(!(o instanceof T.Mesh))return
-      if(!released.has(o.geometry))o.geometry.dispose()
-      released.add(o.geometry)
+      // Sprites own materials and maps, but share Three's quad geometry.
+      if(o instanceof T.Mesh){
+        if(!released.has(o.geometry))o.geometry.dispose()
+        released.add(o.geometry)
+      }else if(!(o instanceof T.Sprite))return
       for(const mat of [o.material].flat()){
         if(released.has(mat))continue
         for(const v of Object.values(mat))if(v instanceof T.Texture&&v!==rear.texture&&!shared.has(v)&&!released.has(v)){

@@ -42,12 +42,12 @@ export class AudioEngine {
     this.gain!.gain.setTargetAtTime(0,this.ctx.currentTime,.028)
     this.street?.quiet()
   }
-  lesson(f:Frame,active:boolean,urban:boolean,impact=false,walking=false){
+  lesson(f:Frame,active:boolean,id:string,impact=false){
     if(!this.ctx)return
     this.street??=streetSound(this.ctx,this.noise!)
     const level=this.muted?0:this.volume
     this.engine('Enduro',f.speed,f.braking?0:.46,false,active?level:0)
-    this.street.update(f,active?level:0,urban,impact?level:0,walking)
+    this.street.update(f,active?level:0,id,impact?level:0)
   }
   private engine(model:Model,v:number,load:number,rough:boolean,level:number){
     if(!this.ctx)return
@@ -90,19 +90,32 @@ function streetSound(ctx:AudioContext,noise:AudioBuffer){
       gain.gain.setTargetAtTime(level/(1+d*.14),t,.045)
     }
   }
-  const car=voice(),traffic=voice(),horn=voice()
+  const car=voice(),traffic=voice(),horn=voice(),diesel=voice(),harmonic=voice()
+  const rolling=ctx.createGain(),pan=ctx.createStereoPanner()
+  rolling.gain.value=0
+  hiss(1080,rolling);rolling.connect(pan).connect(bus)
   return {
     quiet(){
       bus.gain.setTargetAtTime(0,ctx.currentTime,.024)
       hit.gain.cancelScheduledValues(ctx.currentTime)
       hit.gain.setTargetAtTime(0,ctx.currentTime,.017)
     },
-    update(f:Frame,volume:number,urban:boolean,impact:number,walking:boolean){
+    update(f:Frame,volume:number,id:string,impact:number){
+      const urban=id!=='003'&&id!=='007'
       const t=ctx.currentTime
       bus.gain.setTargetAtTime(volume,t,.033)
       street.gain.setTargetAtTime(urban?.044:.014,t,.07)
-      brake.gain.setTargetAtTime(f.hard&&f.speed>3?.047:0,t,.04)
-      car(f.p.x-f.x,f.p.z-f.z,87+Math.sin(f.t*2)*4+(f.p.z<f.z?9:-7),walking?0:.079)
+      brake.gain.setTargetAtTime(f.braking&&f.speed>2?(f.hard?.044:.013):0,t,.04)
+      // No audio locator for an occluded vehicle, a pedestrian or the door.
+      const x=f.p.x-f.x,z=f.p.z-f.z,d=Math.hypot(x,z)
+      const audible=id!=='009'&&(!f.hidden||id==='003'||id==='002')
+      const pitch=id==='005'?44+Math.min(23,Math.max(0,f.t-7.3)*13):83+Math.sin(f.t*2)*3-7*z/Math.max(4,d)
+      car(x,z,pitch,audible?.064:0)
+      harmonic(x,z,pitch*2.013,audible?.019:0)
+      pan.pan.setTargetAtTime(audible?x/Math.max(3,d):0,t,.046)
+      rolling.gain.setTargetAtTime(audible&&(id!=='005'||f.t>7.3)?.052/(1+d*.16):0,t,.091)
+      const coach=id==='009'
+      diesel((coach?1.75:1.92)-f.x,(coach?6.62:14.1)-f.z,(coach?39:52)+Math.sin(f.t*5)*.8,coach||id==='001'?.081:0)
       horn(.2,0,410,f.horn?.084:0)
       traffic(-3,15-f.z,58+Math.sin(f.t)*2,urban?.045:.012)
       if(impact){

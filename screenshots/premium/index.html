@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MG67 · Сравнение графики</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1440px,96vw);padding:24px 0 42px;background:#101217;color:#fafafa;font:16px/1.45 system-ui,sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(18px,2.1vw,30px);letter-spacing:-.04em;margin:0 auto 0 0}
+b{font:italic 950 1.15em Arial}b i{color:#ff4841}
+p,small,footer{color:#b4bdcb}
+button,select{background:#242830;color:inherit;font:inherit;border:1px solid #444c5c;border-radius:6px;padding:.5rem .85rem;cursor:pointer;max-width:100%}
+button[aria-pressed=true]{background:#fafafa;color:#121419}
+main{position:relative;margin-top:18px;isolation:isolate;overflow:hidden;border-radius:10px;background:#21242b;--at:50%}
+figure{margin:0;position:relative}
+img{display:block;width:100%;aspect-ratio:16/9}
+figcaption{position:absolute;top:3%;left:50%;transform:translateX(-50%);background:#101217db;padding:4px 12px;border-radius:4px;font-size:13px;font-weight:600;white-space:nowrap}
+main.split{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+main.slide figure:first-child{position:absolute;inset:0;z-index:1;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+main.slide figcaption{display:none}
+main.slide::after{content:"";position:absolute;inset:0 auto 0 var(--at);width:2px;background:#fff;z-index:2;pointer-events:none}
+#slider{position:absolute;z-index:3;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+main:focus-within{outline:3px solid #ffa55c}
+[hidden]{display:none!important}
+nav{margin:14px 0}
+a{color:#ffd0aa}
+#note{margin-right:auto;max-width:78ch}
+@media(max-width:850px){main.split{grid-template-columns:1fr}body{padding-top:12px}nav{gap:6px}button{font-size:14px}}
+#timeline{display:flex;align-items:center;gap:12px;margin:12px 0}
+#timeline button{min-width:175px;background:#a52324;border-color:#f05a59}
+#position{flex:1;min-width:50px;accent-color:#ff5752}
+#time{min-width:60px;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#timeline{flex-wrap:wrap}#position{order:3;flex-basis:100%}}
+</style>
+<header><h1><b>MG<i>67</i></b>　Визуальное сравнение</h1>
+<select id="edition" aria-label="Сравнить версии">
+<option value="release">Релиз　1.0 → 2.0</option>
+<option value="city">06　Город и Moto Academy</option>
+<option value="seasons">05　Три сезона</option>
+<option value="nature">04　Природа Alpine Pass</option>
+<option value="perf">03　Производительность</option>
+<option value="rider">02　Пилот и анимация</option>
+<option value="bikes">01　Мотоциклы</option>
+</select>
+<select id="scene" aria-label="Ракурс"></select>
+</header>
+<nav aria-label="Режим сравнения">
+<button data-mode="split">Рядом</button><button data-mode="slide">Шторка</button>
+<button data-mode="before">До</button><button data-mode="after">После</button>
+<small id="size">Chrome · 1440 × 810 · Medium</small>
+</nav>
+<main>
+<figure><img id="base" alt=""><figcaption>До　/　Portfolio 1.0</figcaption></figure>
+<figure><img id="current" alt=""><figcaption>После　/　Visual Upgrade 01</figcaption></figure>
+<input id="slider" type="range" min="0" max="100" value="50" aria-label="Доля исходного кадра">
+</main>
+<section id="timeline" hidden aria-label="Покадровое сравнение">
+<button type="button" id="play">▶ Воспроизвести</button>
+<input id="position" type="range" min="0" max="59" value="0" aria-label="Кадр заезда">
+<output id="time" for="position">1 / 60</output>
+</section>
+<footer><p id="note"></p><a id="film" href="nature/alpine.mp4" hidden>Видео · 8 с</a><a id="original">Исходный кадр</a><a id="updated">Новый кадр</a></footer>
+<small>3D-модели мотоциклов — <a href="https://vinish.dev/free-3d-models/motorcycles">vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Адаптированы материалы, графика и анимация. Пилот — <a href="https://mint.gg/free-3d-models/motorcycle-racer-character">Mint</a> · CC0, адаптация MG67.</small>
+<script>
+const bikes=['Adventure','Sport','Enduro']
+const road='Летняя трасса, 104 м, скорость 90 км/ч. Камера и момент заезда совпадают.'
+const scenes=[
+  ...bikes.map(b=>[b+' · гараж',b,b,'Слева исходный гараж на дороге. В студии изменены фон, свет и ракурс, пилот скрыт.']),
+  ...bikes.map(b=>[b+' · посадка',b,'pilot-'+b,'В обоих кадрах видна посадка пилота. Угол обзора в студии близок к исходному.']),
+  ...bikes.map(b=>[b+' · трасса','road-'+b,'road-'+b,road]),
+  ['Adventure · наклон','road-337','road-337','337 м, одинаковые наклон и скорость.'],
+  ...bikes.map(b=>[b+' · из шлема','helmet-'+b,'helmet-'+b,road]),
+  ['Moto Academy · перекрёсток','academy','academy','Урок 001, момент принятия решения. В обоих кадрах слой с вопросом скрыт для обзора сцены.'],
+  ['Adventure · осень',null,'season-autumn','104 м, 90 км/ч. Осеннее освещение.'],
+  ['Adventure · зима',null,'season-north','104 м, 90 км/ч. Зимнее освещение.'],
+  ['Adventure · дальняя камера','wide','wide','5910 м, 90 км/ч. Дальняя камера.'],
+  ['Свободный заезд · меню','menu','menu','Мотоцикл на старте летней трассы.']
+]
+const q=id=>document.getElementById(id)
+const select=q('scene'), frame=document.querySelector('main'), buttons=[...document.querySelectorAll('[data-mode]')]
+const track=q('position'),play=q('play')
+const poses=bikes.map(b=>[b+' · посадка','pilot-'+b,'Студийный свет, мотоцикл повёрнут мышью в одинаковое положение.'])
+const rider=[
+  ...poses,
+  ['Перекладка · 4 секунды','motion','60 кадров из каждой версии. Одинаковые нажатия, торможение и выход из поворота. Ползунок позволяет остановиться на любом кадре.'],
+  ...bikes.map(b=>[b+' · сзади','road-'+b,road]),
+  ['Adventure · наклон','road-337','Наклон и положение камеры на 337 м совпадают.'],
+  ...bikes.map(b=>[b+' · перчатки','helmet-'+b,road]),
+  ['Moto Academy · руки','academy','Перекрёсток, момент принятия решения. В обоих кадрах скрыт только вопрос.']
+]
+const perf=[
+  ['Зима','north','2635,329','2582,822'],
+  ['Осень','autumn','2214,507','2162,442'],
+  ['Лето','alpine','2454,596','2402,765']
+].flatMap(([season,id,chase,helmet])=>[
+  [season+' · сзади',id,'Adventure, '+chase+' м. Положение, свет и скорость совпадают.'+(id==='autumn'?' Одинаковое касание обочины в контрольной пробе с зажатой W.':'')],
+  [season+' · из шлема',id+'-helmet','Adventure, '+helmet+' м. Сравните отражения в зеркалах и тени на дороге.']
+])
+const seasons=[
+  ['Осень · Берёзы и клёны · 196 м','autumn-196'],
+  ['Осень · Деревня · 470 м','autumn-470'],
+  ['Осень · Мост · 966 м','autumn-966'],
+  ['Осень · Лесная дорога · 1550 м','autumn-1550'],
+  ['Осень · Спуск · 4490 м','autumn-4490'],
+  ['Осень · Из шлема · 196 м','autumn-196h'],
+  ['Осень · Озеро · 2720 м','autumn-2720p'],
+  ['Зима · Горный хребет · 0 м','north-0'],
+  ['Зима · Горный посёлок · 790 м','north-790'],
+  ['Зима · Заснеженный лес · 1860 м','north-1860'],
+  ['Зима · Расчищенная дорога · 2540 м','north-2540'],
+  ['Зима · Перевал · 6120 м','north-6120'],
+  ['Зима · Из шлема · 196 м','north-196h'],
+  ['Зима · Лёд · 3650 м','north-3650p'],
+  ['Лето · Валуны · 25 м','alpine-25'],
+  ['Лето · Дальний лес · 2450 м','alpine-2450'],
+  ['Лето · Отражения · 5850 м','alpine-5850p']
+].map(([label,id])=>[label,id,'Adventure · 90 км/ч. Ракурс, освещение в настройках и точка на трассе совпадают.'])
+const nature=[
+  ['Хребет','0'],['Камни у дороги','25'],['Вираж','337'],['Долина','475'],
+  ['Вид из шлема','337h'],['Мост','880p'],['Скалы','1260'],['Тоннель','1920'],
+  ['Хвойный лес','2450'],['Лес из шлема','2450h'],['Асфальт','4352'],
+  ['Панорама озера','5850p'],['Берег','5910'],['Подъём','7550']
+].map(([label,id])=>[label+' · '+parseInt(id)+' м',id,'Alpine Pass · Adventure · 90 км/ч. Одинаковые положение, угол обзора и время суток.'])
+const release=[
+  ['Альпийский перевал','alpine','Лето · пилот и мотоцикл сзади'],
+  ['Зимняя трасса','north','Снег, скалы и дальний план'],
+  ['Осенняя трасса','autumn','Листва, свет и отражения'],
+  ['Из шлема','helmet','Летняя трасса · приборы и зеркала'],
+  ['Гараж · туристический','Adventure','Adventure'],
+  ['Гараж · спортивный','Sport','Sport'],
+  ['Гараж · эндуро','Enduro','Enduro'],
+  ['Меню заезда','lobby','Маршруты, настройки и пилот'],
+  ['Перекрёсток','city','Урок 001 · момент решения'],
+  ['Встречная машина','traffic','Урок 001 · 2,2 с после решения'],
+  ['Повтор сверху','plan','Урок 001 · 1,9 с после решения'],
+  ['Учебный разбор','report','Урок 001 · снижение скорости'],
+  ['Каталог уроков','catalog','Первые три ситуации'],
+  ['Главный экран','home','Выбор режима']
+].map(([label,id,note],i)=>[label,id,note+' · '+(i<4?'старт с места.':i<7?'Ракурс гаража изменён в 2.0.':'Публичная 1.0 и локальная 2.0.')])
+const city=[
+  ['Перекрёсток','001','Встречный автомобиль'],
+  ['Припаркованный автомобиль','002','Открытая дверь · со стороны'],
+  ['Дистанция и обзор','003','Повреждение асфальта'],
+  ['Мокрое покрытие','004','Трамвайные рельсы'],
+  ['Рядом с грузовиком','005','Поворот грузовика'],
+  ['Плотный поток','006','Перестроение'],
+  ['Обгон','007','Левый поворот'],
+  ['Выезд из двора','008','За рядами фургонов'],
+  ['Пешеходный переход','009','Пешеход за автобусом'],
+  ['Скорость потока','010','Торможение']
+].flatMap(([label,id,detail],i)=>{
+  const key=['reveal','driver','surface','reveal','turn','reveal','reveal','reveal','crossing','reveal'][i]
+  const time=['2,08','2,06','1,92','1,69','10,70','2,50','1,68','2,16','1,85','2,08'][i]
+  const title='Урок '+id+' · '
+  return [[title+label,id,'Вид с мотоцикла в момент выбора действия. Исходная версия 4a78bfe.'],
+    [title+detail,id+'-'+key,(key==='driver'?'Внешний ракурс':'Вид с мотоцикла')+' · '+time+' с после выбора. Одинаковое действие и положение камеры.']]
+})
+let playing=false,raf=0,mode='split',current,cache=[]
+const list=()=>({release,city,seasons,nature,perf,rider,bikes:scenes})[q('edition').value]
+const isMotion=()=>current?.[1]==='motion'
+const prefix=()=>list()===scenes?'':q('edition').value+'-'
+function view(next){
+  mode=next
+  frame.className=next
+  q('base').parentElement.hidden=next==='after'
+  q('current').parentElement.hidden=next==='before'
+  q('slider').hidden=next!=='slide'
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(next===b.dataset.mode)))
+  const hint=next==='slide'?'Слева — до, справа — после. Потяните границу или используйте стрелки. ':''
+  q('note').textContent=hint+current.at(-1)
+}
+function show(old,now){
+  if(old)q('original').href=q('base').src=old
+  q('updated').href=q('current').src=now
+}
+function files(i){
+  return ['before','after'].map(d=>'rider/'+d+'/frame-'+i+'.jpg')
+}
+function seek(i){
+  track.value=i
+  q('time').textContent=(i+1)+' / 60'
+  show(...files(i))
+}
+function pause(){
+  cancelAnimationFrame(raf)
+  playing=false
+  play.textContent='▶ Воспроизвести'
+}
+play.onclick=async()=>{
+  if(playing){pause();return}
+  if(!cache.length){
+    play.disabled=true;play.textContent='Загрузка…'
+    cache=Array.from({length:60},(_,i)=>files(i)).flat().map(url=>{
+      const img=new Image()
+      img.src=url
+      return img
+    })
+    try{await Promise.all(cache.map(img=>img.decode()))}
+    catch{cache=[];play.textContent='Повторить загрузку';return}
+    finally{play.disabled=false}
+  }
+  if(!isMotion())return
+  playing=true
+  play.textContent='Ⅱ Пауза'
+  const start=performance.now()-Number(track.value)*1000/15
+  const loop=t=>{
+    const i=Math.max(0,Math.floor((t-start)*.015))%60
+    if(i!==Number(track.value))seek(i)
+    raf=requestAnimationFrame(loop)
+  }
+  raf=requestAnimationFrame(loop)
+}
+track.oninput=()=>{pause();seek(Number(track.value))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+function change(){
+  pause()
+  const fresh=list()!==scenes
+  current=list()[select.selectedIndex]
+  const [label,old,key]=current
+  const now=fresh?old:key
+  q('original').hidden=!old
+  const demo=list()===release
+  const lessonFilm=list()===city&&now.startsWith('001')
+  q('film').hidden=!demo&&list()!==nature&&!lessonFilm
+  q('film').href=demo?'release/mg67.mp4':lessonFilm?'city/lesson-001.mp4':'nature/alpine.mp4'
+  q('film').textContent=demo?'Смотреть демо 2.0':lessonFilm?'Урок 001 · видео 9 с':'Видео · 8 с'
+  q('timeline').hidden=!isMotion()
+  if(isMotion())seek(0)
+  else if(fresh){
+    const dir=demo?'release/':list()===city?'city/':list()===seasons?'seasons/':list()===nature?'nature/':list()===perf?'performance/':'rider/'
+    show(dir+'before/'+now+'.jpg',dir+'after/'+now+'.jpg')
+  }
+  else show(old&&'base/'+old+'.jpg','new/'+now+'.jpg')
+  q('base').alt=label+' до обновления'
+  q('current').alt=label+' после обновления'
+  q('size').textContent='Chrome · '+(isMotion()?'960 × 540 · 15 кадров/с':'1440 × 810')+' · Medium'
+  const captions=document.querySelectorAll('figcaption')
+  const version=[scenes,rider,perf,nature,seasons,city].indexOf(list())
+  captions[0].textContent=demo?'До　/　Публичная 1.0':version?'До　/　Visual Upgrade 0'+version:'До　/　Portfolio 1.0'
+  captions[1].textContent=demo?'После　/　Релиз 2.0':'После　/　Visual Upgrade 0'+(version+1)
+  buttons.forEach(b=>b.hidden=!old)
+  view(!old?'after':demo||isMotion()||now.startsWith('pilot-')||bikes.includes(now)?'split':'slide')
+  const hash=prefix()+now
+  if(location.hash.slice(1)!==hash)location.hash=hash
+}
+function populate(id){
+  select.replaceChildren()
+  for(const [i,row] of list().entries())select.add(new Option(row[0],i))
+  select.selectedIndex=Math.max(0,list().findIndex(s=>(list()!==scenes?s[1]:s[2])===id))
+  change()
+}
+buttons.forEach(b=>b.onclick=()=>view(b.dataset.mode))
+q('slider').oninput=e=>frame.style.setProperty('--at',e.target.value+'%')
+select.onchange=change
+q('edition').onchange=()=>populate()
+function loadScene(){
+  const hash=location.hash.slice(1)
+  if(current&&hash===prefix()+(list()!==scenes?current[1]:current[2]))return
+  q('edition').value=!hash||hash.startsWith('release-')?'release':hash.startsWith('city-')?'city':hash.startsWith('seasons-')?'seasons':hash.startsWith('nature-')?'nature':hash.startsWith('perf-')?'perf':hash.startsWith('rider-')?'rider':'bikes'
+  populate(hash.slice(prefix().length))
+}
+window.onhashchange=loadScene
+loadScene()
+</script>
+</html>

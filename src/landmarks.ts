@@ -3,10 +3,18 @@ import {bridge,rail,tunnel,point,frame,length} from './route.ts'
 import {Surface,canvasMap,type XYZ} from './graphics.ts'
 import {workshop} from './bike.ts'
 
-export function landmarks(scene:T.Scene,stone:T.Texture){
+export function landmarks(scene:T.Scene,stone:T.Texture,enhanced=false){
   const concrete=new T.MeshStandardMaterial({color:0xf9faff,map:stone,bumpMap:stone,bumpScale:.043,roughness:.88,side:T.DoubleSide})
   const steel=new T.MeshStandardMaterial({color:0x9ca5aa,metalness:.63,roughness:.35,side:T.DoubleSide})
   const red=new T.MeshStandardMaterial({color:0xc53725,metalness:.28})
+  if(enhanced){
+    concrete.color.setHex(0xcabeb2)
+    steel.roughness=.46
+    red.color.setHex(0xa32d22)
+    red.roughness=.42
+    red.bumpMap=stone
+    red.bumpScale=.003
+  }
   const dark=new T.MeshStandardMaterial({color:0x282e36})
   const glow=new T.MeshBasicMaterial({color:0xffdf98})
   const groups:{g:T.Group,start:number,end:number}[]=[]
@@ -68,6 +76,12 @@ export function landmarks(scene:T.Scene,stone:T.Texture){
     arch.push([6.56*Math.cos(a),2.6+6.56*Math.sin(a)])
   }
   const wall=new T.MeshStandardMaterial({map:stone,bumpMap:stone,bumpScale:.037,color:0xb6b8bf,emissive:0x231913,side:T.DoubleSide})
+  if(enhanced){
+    wall.color.setHex(0xb9c2c8)
+    wall.roughness=.67
+    wall.bumpScale=.052
+    wall.emissive.setHex(0x302a22)
+  }
   ribbon(bore,...tunnel,[[6.56,-.6],...arch,[-6.56,-.6]],wall)
   for(const s of tunnel){
     for(let i=1;i<arch.length;i++){

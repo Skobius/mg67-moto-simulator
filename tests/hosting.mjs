@@ -14,7 +14,7 @@ const offset=pem.indexOf('-----BEGIN CERTIFICATE-----')
 assert.ok(offset>0)
 const cert=pem.slice(offset)
 const prefix='/moto-simulator/'
-const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.txt':'text/plain','.hdr':'application/octet-stream'}
+const mime={'.glb':'model/gltf-binary','.html':'text/html','.js':'text/javascript','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.txt':'text/plain','.hdr':'application/octet-stream'}
 const files=new Map()
 let bytes=0
 for(const f of readdirSync('dist',{recursive:true})){
@@ -23,7 +23,7 @@ for(const f of readdirSync('dist',{recursive:true})){
   assert.ok(type,f)
   const url=prefix+f.replaceAll('\\','/')
   if(/\.(js|html|css)$/.test(f)){
-    assert.doesNotMatch(body.toString(),/localhost|127\.0\.0\.1|['"]\/(?:cards|maps|assets)\//i)
+    assert.doesNotMatch(body.toString(),/localhost|127\.0\.0\.1|['"]\/(?:cards|maps|assets|models)\//i)
   }
   bytes+=body.length
   files.set(url,{body,type,etag:'"'+createHash('sha256').update(body).digest('hex')+'"'})

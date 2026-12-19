@@ -5,8 +5,8 @@ import {lesson,simulate,visible,oncoming,local,clearance,hz} from '../src/academ
 import {record,shuffled} from '../src/academy/engine.ts'
 import {parking,parked,doorGap} from '../src/academy/parking.ts'
 import {distanceLesson,rim,bend} from '../src/academy/distance.ts'
-import {occupiedCar,indicators,truck} from '../src/academy/transport.ts'
-import {car} from '../src/vehicles.ts'
+import {occupiedCar,flashing,truck} from '../src/academy/transport.ts'
+import {saloon as car,carSignal} from '../src/fleet.ts'
 
 test('the approach is identical and the whole opposing car is behind the minibus at decision time',()=>{
   const runs=lesson.actions.map(a=>simulate(a.id))
@@ -70,8 +70,8 @@ test('identical car trajectory, separation and stopping are determined by the mo
 })
 
 test('left indicators alternate on simulation time, front and rear, with independent brake lights',()=>{
-  const van=truck(),opposing=car(0),blink=indicators(opposing)
-  const colors=g=>g.children.map(m=>m.material.color.getHexString())
+  const van=truck(),opposing=car(0),blink=(t,active)=>carSignal(opposing,active&&flashing(t))
+  const colors=g=>g.children.filter(m=>m.isMesh).map(m=>m.material.color.getHexString())
   const sample=(t,brake=true)=>{
     van.blink(t,brake);blink(t,true)
     return [colors(van.root),colors(opposing)]

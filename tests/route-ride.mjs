@@ -52,12 +52,14 @@ try{
       times.push(t-last);last=t
       if(d.phase!=='finished')return requestAnimationFrame(tick)
       times.sort((a,b)=>a-b)
-      resolve({raf:times.length*1000/times.reduce((a,b)=>a+b),p95:times[Math.floor(times.length*.95)],frames:times.length})
+      resolve({raf:times.length*1000/times.reduce((a,b)=>a+b),p95:times[Math.floor(times.length*.95)],frames:times.length,over50:times.filter(t=>t>50).length})
     }
     requestAnimationFrame(tick)
   }))
+  let reportAt=start+30000
   while(Date.now()-start<420000){
     const d=await p.evaluate(()=>({...document.querySelector('[data-metres]').dataset,speed:+document.querySelector('#speed').textContent,stage:document.querySelector('#stage').textContent}))
+    if(Date.now()>reportAt){console.log(id,d.stage,d.metres,d.penalty);reportAt+=30000}
     stages.add(d.stage)
     if(d.phase==='finished')break
     const keys=driver(+d.metres,+d.offset,d.speed/3.6,+d.heading,+d.lean)

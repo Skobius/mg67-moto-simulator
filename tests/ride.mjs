@@ -226,8 +226,16 @@ try {
     requestAnimationFrame(frame)
   }))
   console.log('Start heap MiB',await heap())
+  // Keep the original assertion visible if closing the page also rejects
+  // the pending performance sample on a failed or timed-out run.
+  void fullRun.catch(()=>{})
+  let logAt=t0+20000
   while(Date.now()-t0<420000){
     const state=await read()
+    if(Date.now()>=logAt){
+      logAt=Date.now()+20000
+      console.log('Progress',state.phase,state.s,state.time,state.speed,'km/h, penalty',state.penalty)
+    }
     stages.add(state.stage)
     if(state.phase==='finished')break
     assert.ok(!state.blocked,'Hit barrier at '+state.s)
@@ -256,6 +264,7 @@ try {
   }
   await release()
   await Promise.all(photos)
+  console.log('End of control loop',await read())
   console.log('Turns',{gentle,tight,fast,brakedAhead,maxRoll})
   assert.ok(brakes>0&&advised&&gentle&&tight&&fast&&brakedAhead)
   await phase('finished')
@@ -278,6 +287,7 @@ try {
   await page.reload()
   await phase('menu')
   await page.click('#simulator')
+  await page.waitForSelector('#mode-note',{state:'visible'})
   assert.match(await page.innerText('#mode-note'),/Туристический · Личный рекорд/i)
   const record=await page.innerText('#mode-note')
   assert.ok(record.includes(result.time))

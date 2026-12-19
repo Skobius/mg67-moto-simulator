@@ -1,5 +1,37 @@
 # Размещение MG67 Moto Simulator
 
+[Игра](https://mg67.ru/moto-simulator/) · [Релиз 2.0.0](https://github.com/Skobius/mg67-moto-simulator/releases/tag/v2.0.0) · [Видео](https://github.com/Skobius/mg67-moto-simulator/releases/download/v2.0.0/mg67.mp4)
+
+## Архив проверки перед публикацией 2.0
+
+Цель — существующий [путь игры](https://mg67.ru/moto-simulator/). По состоянию на 19.12.2026 публичный адрес отвечает по HTTPS. Запрос без завершающего слеша с `?route=autumn` получает 301 с сохранением параметра. В опубликованной версии 30 файлов, 14 244 381 байт. Сервер вернул Cache-Control no-cache, для скрипта подтверждён ETag. Правила из документации ниже предусматривают отдельный постоянный каталог игры. При подготовке выполнены только внешние запросы чтения. Фактический путь, права и текущий конфиг Nginx нужно повторно сверить перед переключением.
+
+### Контрольные копии
+
+| Архив в локальном каталоге `.temp/rc7/` | Содержимое | SHA-256 |
+| --- | --- | --- |
+| `mg67-production-1.0.zip` | 30 файлов с действующего адреса, проверка после распаковки | `49200B2E02079603CAA508CCF3433A95614DA377AD259166E5500C3C8D0FC7AB` |
+| `mg67-2.0.0.zip` | 47 файлов dist, 33 400 023 байта без сжатия, сверены после распаковки | `A83433A204ED5DE93C111927966326A25F9A65E390E52C84097D89C9488B86A6` |
+
+Исходные SHA-256 по файлам находятся в `production.csv` и `candidate.csv` в той же локальной папке. Архив раннего GitHub-релиза отличается от фактически опубликованных скриптов. Для аварийного восстановления использовать копию с действующего адреса. Резервная копия охватывает статические файлы приложения. Конфигурация сервера в неё не входит.
+
+### Манифест именно этой сборки
+
+- Новые файлы (22) — `assets/comparison-CBEUEd6J.js`, `assets/comparison-CiMJuzFN.css`, `assets/core-BZYR_b7D.js`, `assets/grove-BxN_gy5a.js`, `assets/index-DCS4kzGG.js`, `assets/main-DC3aLM18.js`, `assets/main-QDZrLZUh.css`, `assets/three-Sr4kZAwn.js`, `assets/view-CG0r8VF-.js`, `cards/launcher-tall.jpg`, `cards/launcher.jpg`, `maps/snow_01_diff.jpg`, `maps/snow_01_nor_gl.jpg`, `models/adventure.glb`, `models/CREDITS.txt`, `models/enduro.glb`, `models/rider.glb`, `models/sport.glb`, `nature/fir.glb`, `nature/grove.glb`, `nature/relief.png`, `nature/stone.glb`.
+- Изменились (14) — `index.html`, `cards/001.jpg`, `cards/002.jpg`, `cards/003.jpg`, `cards/004.jpg`, `cards/005.jpg`, `cards/006.jpg`, `cards/007.jpg`, `cards/008.jpg`, `cards/009.jpg`, `cards/010.jpg`, `cards/alpine.jpg`, `cards/autumn.jpg`, `cards/north.jpg`.
+- Без изменений (11) — `THREE-LICENSE.txt`, `maps/asphalt_02_diff.jpg`, `maps/asphalt_02_nor_gl.jpg`, `maps/asphalt_02_rough.jpg`, `maps/bark_brown_02_diff.jpg`, `maps/concrete_wall_004_diff.jpg`, `maps/forest_ground_04_diff.jpg`, `maps/gravelly_sand_diff.jpg`, `maps/qwantani_sunset_puresky_2k.hdr`, `maps/rock_face_03_diff.jpg`, `maps/rock_face_03_nor_gl.jpg`.
+- Только в прежней версии (5) — `assets/index-CYleI5xI.js`, `assets/main-BeifXnz-.js`, `assets/three-CzdQCSsQ.js`, `assets/core-BlBv8zll.js`, `assets/main-BrgJIl8_.css`.
+
+### Порядок после отдельного согласования
+
+1. Сверить хеши публичной версии с резервной копией. При изменениях сначала сохранить актуальную копию. Сохранить предыдущее серверное дерево игры целиком, не затрагивая основной сайт.
+2. Подготовить рядом отдельный каталог из архива 2.0, проверить по манифесту. Обеспечить временную доступность пяти старых ресурсов с хешами для уже открытых вкладок. Не смешивать прежний и новый index.html.
+3. Проверить выдачу HTML, CSS, JS, JPEG, PNG, HDR, TXT и GLB (model/gltf-binary). Для index.html, обложек, моделей и карт с постоянными именами оставить повторную валидацию. Длительный immutable допустим только для файлов с хешами. Смена настроек всего сайта не требуется.
+4. Переключить только точку раздачи игры на подготовленный каталог. Сохранить прежнее дерево доступным для немедленного возврата. Проверить главную страницу MG67, путь игры, редирект, запросы с параметрами, загрузку мотоцикла, снега и первого урока. В профиле с данными 1.0 проверить сохранения. Повторить с чистым кэшем.
+5. При сбое вернуть прежний каталог игры на ту же точку раздачи. Если он недоступен, развернуть резервный ZIP в отдельный каталог и проверить SHA-256 до переключения. Проверить 200 для index.html и `assets/index-CYleI5xI.js`, урок и заезд. Данные localStorage не очищать.
+
+## Исходные сведения о размещении 1.0
+
 [Игра на mg67.ru](https://mg67.ru/moto-simulator/) · [Статическая сборка v1.0.0](https://github.com/Skobius/mg67-moto-simulator/releases/tag/v1.0.0)
 
 ## Обновление основного сайта

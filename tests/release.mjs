@@ -78,8 +78,9 @@ try{
   assert.match(await unsupported.innerText('#status'),/WebGL 2/)
   const flaky=await browser.newPage()
   await flaky.route('**/maps/*.hdr',route=>route.abort(),{times:1})
-  await flaky.goto(url);await flaky.waitForSelector('#reload')
+  await flaky.goto(url);await flaky.click('#simulator');await flaky.waitForSelector('#reload')
   assert.match(await flaky.innerText('#status'),/загрузить/)
-  await flaky.click('#reload');await flaky.waitForSelector('[data-phase=menu]')
+  await flaky.click('#reload');await flaky.click('#simulator')
+  await flaky.waitForSelector('[data-phase=menu][data-loaded=Adventure]')
   console.log('PASS',browser.version(),'touch, replay, scene disposal, route change, WebGL unavailable, failed HDR and recovery')
 }finally{await browser?.close();server.httpServer.close()}

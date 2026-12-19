@@ -4,12 +4,12 @@ import {distance,length,sectors} from './route.ts'
 import {clock} from './hud.ts'
 import type {AudioEngine} from './audio.ts'
 import {preferences,presets,savePreferences,type Settings,type Preset} from './handling.ts'
-import {quality,saveQuality,type Quality} from './quality.ts'
+import {quality,saveQuality,percentages,renderScale,saveRenderScale,type Quality} from './quality.ts'
 import {names} from './ru.ts'
 import './menu.css'
 
 type Selection=Settings & {model:Model,mode:Mode}
-export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>void,graphics:(value:Quality)=>void,lighting:(day:boolean)=>void){
+export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>void,graphics:(value:Quality,scale:number)=>void,lighting:(day:boolean)=>void){
   const selection:Selection={model:'Adventure',mode:'Time Attack',...preferences()}
   const classes=Object.keys(models) as Model[]
   const descriptions={
@@ -21,13 +21,16 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
   menu.id='menu'
   menu.innerHTML=`
     <header><button id="wordmark" aria-label="Главное меню"></button>
-      <label id="graphics">Графика
+      <div id="graphics"><label>Графика
         <select id="quality">
           <option value="Low">Низкое качество</option>
           <option value="Medium">Среднее качество</option>
           <option value="High">Высокое качество</option>
         </select>
       </label>
+      <label title="Меньший масштаб снижает нагрузку на видеокарту. Меняется только разрешение 3D-сцены.">Масштаб 3D
+        <select id="render-scale">${percentages.map(p=>'<option value="'+p+'">'+p+'%</option>').join('')}</select>
+      </label></div>
       <button id="light" aria-label="Дневное освещение"></button>
       <button id="sound" aria-label="Звук"></button></header>
     <div id="lobby" class="panel">
@@ -38,6 +41,7 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
       </div>
       <p id="mode-note"></p>
       <button id="garage"><span>Гараж</span><strong></strong><b>›</b></button>
+      <button id="compare">Сравнить природу <strong></strong><b>⇄</b></button>
       <button id="start" class="launch">Начать заезд <span>→</span></button>
     </div>
     <div id="showroom" class="panel" hidden>
@@ -48,6 +52,11 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
         ${classes.map(name=>'<button data-bike="'+name+'">'+names[name]+'</button>').join('')}
       </div>
       <button class="launch" id="select">Выбрать мотоцикл <span>✓</span></button>
+    </div>
+    <div id="turntable" hidden>
+      <button type="button" id="rotate-left" aria-label="Повернуть влево">←</button>
+      <button type="button" id="toggle-rider" aria-pressed="false">Показать пилота</button>
+      <button type="button" id="rotate-right" aria-label="Повернуть вправо">→</button>
     </div>
     <footer><span><kbd>W</kbd> Газ　<kbd>A</kbd> <kbd>D</kbd> Руль　<kbd>S</kbd> Тормоз　<kbd>C</kbd> Камера　<kbd>F</kbd> Фото</span>
       <div id="handling">
@@ -80,21 +89,27 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
     for(const img of dialog.querySelectorAll<HTMLImageElement>('img'))if(!img.src)img.src=img.dataset.src!
     dialog.showModal()
   }
-  for(const b of dialog.querySelectorAll<HTMLButtonElement>('[data-route]'))b.onclick=()=>{
-    if(b.dataset.route===selected.id){dialog.close();return}
+  function navigate(route?:string){
     const url=new URL(location.href)
-    url.searchParams.set('route',b.dataset.route!)
+    if(route)url.searchParams.set('route',route)
+    else url.searchParams.set('compare','1')
     url.hash='ride'
     url.searchParams.set('bike',selection.model)
     url.searchParams.set('mode',selection.mode==='Free Ride'?'free':'time')
     audio.silence()
     location.assign(url)
   }
+  for(const b of dialog.querySelectorAll<HTMLButtonElement>('[data-route]'))b.onclick=()=>{
+    if(b.dataset.route===selected.id){dialog.close();return}
+    navigate(b.dataset.route)
+  }
   const params=new URLSearchParams(location.search)
   const chosen=classes.find(k=>k===params.get('bike'))
   if(chosen)selection.model=chosen
   if(params.get('mode')==='free')selection.mode='Free Ride'
   const find=(id:string)=>menu.querySelector<HTMLElement>('#'+id)!
+  find('compare').querySelector('strong')!.textContent=params.get('nature')==='classic'?'Классика':'Новая'
+  find('compare').onclick=()=>navigate()
   find('wordmark').innerHTML='<span>'+document.getElementById('brand')!.innerHTML+'</span><span class="return-home">← Главное меню</span>'
   const modes=menu.querySelectorAll<HTMLButtonElement>('[data-mode]')
   const bikes=menu.querySelectorAll<HTMLButtonElement>('[data-bike]')
@@ -120,6 +135,8 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
   function garage(open:boolean){
     find('lobby').hidden=open
     find('showroom').hidden=!open
+    find('turntable').hidden=!open
+    menu.classList.toggle('studio',open)
     refresh()
     if(open)bikes[classes.indexOf(selection.model)].focus()
     else find('garage').focus()
@@ -140,11 +157,17 @@ export function mainMenu(audio:AudioEngine,begin:(s:Selection)=>void,redraw:()=>
   }
   applyLight()
   const level=find('quality') as HTMLSelectElement
+  const scale=find('render-scale') as HTMLSelectElement
+  scale.value=String(renderScale())
+  scale.onchange=()=>{
+    saveRenderScale(Number(scale.value))
+    graphics(level.value as Quality,Number(scale.value))
+  }
   level.value=quality()
   level.onchange=()=>{
     const choice=level.value as Quality
     saveQuality(choice)
-    graphics(choice)
+    graphics(choice,Number(scale.value))
   }
   const preset=find('preset') as HTMLSelectElement
   const sensitivity=find('sensitivity') as HTMLInputElement

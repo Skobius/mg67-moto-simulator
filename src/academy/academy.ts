@@ -1,11 +1,11 @@
 import {selected} from '../routes.ts'
 import type {WebGLRenderer} from 'three'
-import type {Surfaces} from '../materials.ts'
+import type {SharedSurfaces} from '../materials.ts'
 import {course as lessons} from './course.ts'
 import {record,shuffled,type Lesson,type Action,type Camera} from './engine.ts'
 import {progress} from './progress.ts'
 import type {AudioEngine} from '../audio.ts'
-import {classroom} from './view.ts'
+import type {classroom} from './view.ts'
 import './academy.css'
 
 type Page='home'|'catalog'|'approach'|'question'|'outcome'|'freeze'|'report'|'replay'|'results'
@@ -25,14 +25,21 @@ const duration=(t:number)=>t.toFixed(1).replace('.',',')+' с'
 const back=(text:string)=>'<button class="back" id="academy-back">'+icon('back')+text+'</button>'
 const card=(id:string)=>import.meta.env.BASE_URL+'cards/'+id+'.jpg'
 const cues:Record<string,string>={'004':'Колесо на металле','005':'Кабина поворачивает','006':'Промежуток сужается','007':'Начало поворота','008':'Виден край машины','009':'Виден пешеход','010':'Тормозит ближайший автомобиль'}
-export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,refresh:()=>void){
+export function academy(renderer:WebGLRenderer,prepare:(simulator:boolean)=>Promise<SharedSurfaces|undefined>,audio:AudioEngine,refresh:()=>void){
   const menu=document.getElementById('menu')!,canvas=renderer.domElement
   const root=document.createElement('section')
   root.id='academy';root.lang='ru';document.body.append(root)
   const el=(id:string)=>root.querySelector<HTMLElement>('#'+id)!
   let page:Page='home',current=lessons[0],run=record(current,'hold')
-  let room:ReturnType<typeof classroom>|undefined
-  function leaveRoom(){room?.dispose();room=undefined}
+  let room:Awaited<ReturnType<typeof classroom>>|undefined,request=0
+  function leaveRoom(){
+    request++
+    if(root.inert){
+      root.inert=false
+      document.getElementById('loading')!.style.display='none'
+    }
+    room?.dispose();room=undefined
+  }
   let camera:Camera='rider',time=0,hold=0,paused=false,rate=.5,mark:number|undefined
   const history=progress(lessons)
   const mix='<div class="mix"><button id="academy-sound"></button><label>Громкость <input id="volume" type="range" min="0" max="100" step="5"></label></div>'
@@ -57,14 +64,14 @@ export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,r
   function draw(){
     const id=current.id
     if(!['approach','question','outcome','freeze','report','replay'].includes(page))return
-    room??=classroom(renderer,maps,id)
+    if(!room)return
     room.render(run,time,camera)
     canvas.dataset.camera=camera
     root.dataset.time=time.toFixed(3)
     const f=run.at(time)
     root.dataset.speed=String(Math.round(f.speed*3.6))
     if(page==='approach'||page==='outcome'||page==='replay'){
-      audio.lesson(f,!document.hidden&&(page!=='replay'||!paused),id!=='003'&&id!=='007',false,id==='009')
+      audio.lesson(f,!document.hidden&&(page!=='replay'||!paused),id)
     }
   }
   function home(){
@@ -72,27 +79,30 @@ export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,r
     root.hidden=false;menu.hidden=true
     canvas.setAttribute('aria-label','MG67 Moto Simulator')
     delete canvas.dataset.camera
+    if(document.body.classList.contains('cover'))canvas.dataset.phase='menu'
     show('home',`<div class="directions">
       <div class="academy-brand">${document.getElementById('brand')!.innerHTML}</div>
       <button id="simulator">${icon('road')}<span>Мотосимулятор<small>Горная трасса · Гараж</small></span>${icon('arrow')}</button>
       <button id="training">${icon('academy')}<span>Moto Academy<small>Обучение · Дорожные ситуации</small></span>${icon('arrow')}</button>
-      <button id="about" aria-haspopup="dialog">О проекте и управление <small>1.0.0</small></button>
+      <button id="about" aria-haspopup="dialog">О проекте и управление <small>2.0.0</small></button>
       <dialog class="glass" id="project-info" aria-labelledby="info-title">
-        <small>PORTFOLIO EDITION · 1.0.0</small><h2 id="info-title">MG67 Moto Simulator</h2>
+        <small>ПОРТФОЛИО · 2.0.0</small><h2 id="info-title">MG67 Moto Simulator</h2>
         <p>Три горных маршрута для свободных поездок и заездов на время. В Moto Academy можно заметить опасность, выбрать действие и сравнить последствия с трёх ракурсов.</p>
         <h3>Как играть</h3>
-        <p>Для заезда нужна клавиатура. W — газ, S или пробел — тормоз, A и D — поворот. Можно использовать стрелки. C — камера, P — пауза, R — рестарт, M — звук, G — меню.</p>
+        <p>Для заезда нужна клавиатура. W — газ, S или пробел — тормоз, A и D — поворот. Можно использовать стрелки. C — камера, P — пауза, R — рестарт, M — звук, G — меню. F — фоторежим, F2 — показатели кадров.</p>
         <p>Если движение прерывается, выберите низкое качество графики. Оно снижает разрешение и дальность прорисовки.</p>
         <p>В Академии нажмите на экранную кнопку или пробел, когда заметите риск. После выбора сравните варианты в повторе.</p>
         <p class="disclaimer">${disclaimer}</p>
-        <p>Автор проекта — <strong>Глеб Симдянкин</strong>. Идея, постановка задач и оценка управления. Разработка с OpenAI Codex. Название модели GPT-6.3 Astra указано со слов автора.</p>
-        <small>TypeScript · Three.js · WebGL 2 · Web Audio · Vite · Playwright</small>
+        <p>Автор проекта — <strong>Глеб Симдянкин</strong>. Идея, постановка задач и оценка управления. Код, графика и автоматические проверки создавались с OpenAI Codex. ИИ в самой игре не используется.</p>
+        <small>TypeScript · Three.js · WebGL 2 · GLB · Web Audio · Vite · Playwright</small>
         <form method="dialog"><a href="https://github.com/Skobius/mg67-moto-simulator" target="_blank" rel="noopener noreferrer">Исходный код на GitHub ↗</a><button class="primary">Закрыть</button></form>
+        <small>3D-модели мотоциклов — <a href="https://vinish.dev/free-3d-models/motorcycles" target="_blank" rel="noopener noreferrer">vinish.dev</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Адаптированы материалы, свет и анимация.</small>
       </dialog>
     </div>`)
     el('about').onclick=()=>(el('project-info') as HTMLDialogElement).showModal()
     el('training').onclick=catalog
-    el('simulator').onclick=()=>{
+    el('simulator').onclick=async()=>{
+      if(!await prepare(true))return
       root.hidden=true;menu.hidden=false;refresh()
       const sound=document.getElementById('sound')!
       sound.textContent=audio.muted?'Звук выкл.':'Звук вкл.'
@@ -133,13 +143,40 @@ export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,r
     }
     for(const b of root.querySelectorAll<HTMLButtonElement>('[data-begin]'))b.onclick=()=>begin(b.dataset.begin!)
   }
-  function begin(id:string){
+  async function begin(id:string){
+    // Keep the approach clock and observation window stopped during loading.
+    const token=++request,loading=document.getElementById('loading')!
+    audio.start()
+    root.inert=true
+    document.getElementById('status')!.textContent='Подготовка урока '+Number(id)+' из '+lessons.length+'…'
+    loading.style.display='grid'
+    try{
+      const [maps,view]=await Promise.all([prepare(false),import('./view.ts')])
+      if(token!==request||!maps)return
+      const next=await view.classroom(renderer,maps,id)
+      if(token!==request){next.dispose();return}
+      room=next
+    }catch(error){
+      if(token!==request)return
+      console.error(error)
+      catalog()
+      const warning=document.createElement('p')
+      warning.setAttribute('role','alert')
+      warning.textContent='Не удалось загрузить урок. Попробуйте ещё раз.'
+      el('academy-back').after(warning)
+      return
+    }finally{
+      if(token===request){
+        root.inert=false
+        loading.style.display='none'
+      }
+    }
     current=lessons.find(c=>c.id===id)!
     history.begin(current)
     run=record(current,current.actions[0].id)
     canvas.setAttribute('aria-label',current.title)
     time=-current.rider.approach;mark=undefined
-    audio.start();road('approach');draw()
+    road('approach');draw()
   }
   function results(){
     leaveRoom()
@@ -318,7 +355,7 @@ export function academy(renderer:WebGLRenderer,maps:Surfaces,audio:AudioEngine,r
         draw()
         if(time>=run.last.t){
           hold=0
-          audio.lesson(run.last,false,current.id!=='003',run.result==='contact'&&!['003','004','009'].includes(current.id))
+          audio.lesson(run.last,false,current.id,run.result==='contact'&&!['003','004','009'].includes(current.id))
           show('freeze',`<div class="result ${run.result}">${current.outcomes[run.result]}</div>`)
         }
       }else if(page==='freeze'){

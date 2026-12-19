@@ -31,9 +31,25 @@ function inspect(path,data){
     if((data.includes(Buffer.from('Exif\0\0'))||data.includes(Buffer.from('GPSLatitude')))&&!technicalExif.has(createHash('sha256').update(data).digest('hex')))alerts.add('image metadata '+path)
     return
   }
+  if(path.endsWith('.glb')){
+    binary++
+    if(data.toString('ascii',0,4)!=='glTF'||data.toString('ascii',16,20)!=='JSON')throw Error('Invalid GLB '+path)
+    const end=20+data.readUInt32LE(12)
+    if(end>data.length)throw Error('Incomplete GLB '+path)
+    const json=data.subarray(20,end)
+    const {images=[],buffers=[]}=JSON.parse(json.toString())
+    if([...images,...buffers].some(entry=>entry.uri))alerts.add('external reference '+path)
+    if(data.includes(Buffer.from('GPSLatitude')))alerts.add('image metadata '+path)
+    data=json
+  }
   const value=data.toString('utf8')
   for(const [key,re] of Object.entries(rules))if(re.test(value))alerts.add(key+' '+path)
-  for(const m of value.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))domains.add(m[1])
+  for(const m of value.matchAll(/https?:\/\/([a-z0-9.-]+)/gi)){
+    if(path==='ASSETS.md'&&m[1]==='s3.amazonaws.com'&&value.startsWith('/elevation-tiles-prod/terrarium/12/',m.index+m[0].length))continue
+    // libx264 writes its project URL into the encoder information.
+    if(path==='screenshots/premium/nature/alpine.mp4'&&m[1]==='www.videolan.org'&&value.startsWith('/x264',m.index+m[0].length))continue
+    domains.add(m[1])
+  }
 }
 if(process.argv[2]){
   const dir=resolve(process.argv[2])
@@ -59,7 +75,9 @@ if(process.argv[2]){
     cursor=end+2+(+size)
   }
 }
-const allowed=new Set('127.0.0.1 localhost mg67.ru registry.npmjs.org github.com www.github.com vite.dev threejs.org www.w3.org www.consultant.ru dmv.ny.gov creativecommons.org polyhaven.com opencollective.com tidelift.com sponsors.ossfriends.com feross.org www.patreon.com docs.github.com cli.github.com nginx.org www.dmv.ca.gov www.gov.uk moto-a74.ru'.split(' '))
+const allowed=new Set('127.0.0.1 localhost mg67.ru registry.npmjs.org github.com www.github.com vite.dev threejs.org www.w3.org www.consultant.ru dmv.ny.gov creativecommons.org vinish.dev models.vinish.dev mint.gg polyhaven.com opencollective.com tidelift.com sponsors.ossfriends.com feross.org www.patreon.com docs.github.com cli.github.com nginx.org www.dmv.ca.gov www.gov.uk moto-a74.ru'.split(' '))
+// Verified source links for the Norway spruce and USGS terrain in ASSETS.md.
+for(const d of ['tevy.dev','registry.opendata.aws'])allowed.add(d)
 for(const d of domains)if(!allowed.has(d))console.log('unclassified domain',d.length,'chars',createHash('sha256').update(d).digest('hex').slice(0,8))
 console.log({count,bytes,largest,binary,domains:domains.size,otherDomainCount:[...domains].filter(d=>!allowed.has(d)).length,alerts:[...alerts]})
 if(alerts.size||[...domains].some(d=>!allowed.has(d)))process.exitCode=1

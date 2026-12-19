@@ -1,6 +1,7 @@
+import {cockpit} from './cockpit.ts'
 import * as T from 'three'
-import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
-import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
+import {workshop} from './workshop.ts'
+export {workshop} from './workshop.ts'
 import {transmission} from './ride.ts'
 import {names} from './ru.ts'
 import {models,type Model} from './models.ts'
@@ -11,52 +12,12 @@ type Finish=T.Material
 function paint(color:number,metalness=.1,roughness=.56){
   return new T.MeshStandardMaterial({color,metalness,roughness})
 }
-export function workshop(group:T.Group,pose?: (v:T.Vector3)=>void) {
-  const batches=new Map<Finish,T.BufferGeometry[]>()
-  function part(geo:T.BufferGeometry,mat:Finish,p:XYZ,rot:XYZ=[0,0,0]){
-    const g=geo.index?geo.toNonIndexed():geo
-    g.rotateX(rot[0]);g.rotateY(rot[1]);g.rotateZ(rot[2]);g.translate(...p)
-    if(pose){
-      const p=g.getAttribute('position'),v=new T.Vector3()
-      for(let i=0;i<p.count;i++){
-        v.fromBufferAttribute(p,i);pose(v)
-        p.setXYZ(i,v.x,v.y,v.z)
-      }
-      g.computeVertexNormals()
-    }
-    if(!batches.has(mat))batches.set(mat,[])
-    batches.get(mat)!.push(g)
-  }
-  function box(p:XYZ,size:XYZ,m:Finish,r=.01,rot?:XYZ){
-    part(new RoundedBoxGeometry(...size,1,r),m,p,rot)
-  }
-  function oval(p:XYZ,size:XYZ,m:Finish,rot?:XYZ){
-    part(new T.SphereGeometry(1,18,12).scale(...size),m,p,rot)
-  }
-  function rod(a:XYZ,b:XYZ,r:number,m:Finish,end=r,sides=12){
-    const from=new T.Vector3(...a),to=new T.Vector3(...b)
-    const dir=to.clone().sub(from)
-    const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize())
-    part(new T.CylinderGeometry(end,r,dir.length(),sides).applyQuaternion(q),m,from.lerp(to,.5).toArray())
-  }
-  function loop(p:XYZ,r:number,thickness:number,m:Finish,rot:XYZ=[0,Math.PI/2,0]){
-    part(new T.TorusGeometry(r,thickness,7,r>.1?44:22),m,p,rot)
-  }
-  function finish(){
-    for(const [mat,parts] of batches){
-      const mesh=new T.Mesh(mergeGeometries(parts),mat)
-      mesh.castShadow=!mat.transparent;mesh.receiveShadow=true
-      group.add(mesh)
-    }
-  }
-  return {box,oval,rod,part,loop,finish}
-}
-
 export function motorcycle(model:Model='Adventure',rear?:T.Texture){
   const sport=model==='Sport',enduro=model==='Enduro',touring=model==='Adventure'
   const root=new T.Group()
-  const chassis=new T.Group()
-  root.add(chassis)
+  const chassis=new T.Group(),inside=cockpit(model,rear)
+  if(enduro)inside.root.scale.set(1,1.08,1.015)
+  root.add(chassis,inside.root)
   const black=paint(0x15181c,.21),rubber=paint(0x181818,0,.92),rim=paint(0x393839,.65,.31)
   const metal=paint(0xb4b3ad,.61,.31),silver=paint(0xd3cfc4,.38,.38),gun=paint(0x484644,.54)
   const gold=paint(0xc89144,.55),red=paint(0xc72219,.32,.28),shell=paint(models[model].color,.24,.25)
@@ -336,7 +297,7 @@ export function motorcycle(model:Model='Adventure',rear?:T.Texture){
   const body=new T.Group()
   chassis.add(body)
   const rider=workshop(body,touring?undefined:pose)
-  const gloves=workshop(chassis)
+  const gloves=workshop(body)
   // Tailored jacket rings, varying depth, shoulder width and forward tuck.
   function torso(y:number,w:number,h:number,d:number,z:number,m:Finish,tilt=-.25){
     rider.oval([0,y,z],[w,h,d],m,[tilt,0,0])
@@ -445,8 +406,15 @@ export function motorcycle(model:Model='Adventure',rear?:T.Texture){
     c.fillStyle=g;c.fillRect(0,0,128,128)
   })}))
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.024;root.add(shadow)
-  return {root,update(lean:number,spin:number,braking:boolean,speed=0,helmetView=false,photo=false){
-    body.visible=neck.visible=!helmetView
+  return {root,update(lean:number,spin:number,braking:boolean,speed=0,helmetView=false,photo=false,steering=0,showPilot=true,_acceleration=0,dt=1){
+    body.visible=neck.visible=showPilot
+    chassis.visible=!helmetView
+    inside.root.visible=helmetView
+    if(helmetView){
+      inside.root.rotation.z=-lean;inside.root.position.y=.078*(1-Math.cos(lean))
+      inside.update(speed,braking,steering,dt)
+      return
+    }
     if(photo||helmetView||lastSpeed<0||speed===0)instruments(speed)
     neck.rotation.x=tuck*.25
     neck.rotation.z=lean*.38

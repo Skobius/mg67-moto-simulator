@@ -15,3 +15,16 @@ export function quality():Quality{
 export function saveQuality(q:Quality){
   try{localStorage.setItem(key,q)}catch{ /* Session only */ }
 }
+
+const scaleKey='mg67.renderScale'
+export const percentages=[70,85,100]
+export function renderScale(){
+  try{
+    const n=Number(localStorage.getItem(scaleKey))
+    if(percentages.includes(n))return n
+  }catch{ /* Storage disabled */ }
+  return 100
+}
+export function saveRenderScale(percent:number){
+  try{localStorage.setItem(scaleKey,String(percent))}catch{ /* Session only */ }
+}

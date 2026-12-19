@@ -26,6 +26,12 @@ body:not(.playing) main{display:none}
 #menu #garage{width:100%;padding:1em .2em;border-block:1px solid #ffffff42;letter-spacing:.02em}
 #garage strong{margin-left:auto;font-style:italic}
 #garage b{font-size:1.5em;margin-left:.85em}
+#menu #compare{width:100%;padding:.9em .2em;font-size:.88em;letter-spacing:.025em;border-bottom:1px solid #ffffff42}
+#compare strong{margin-left:auto;font-style:italic}
+#compare b{margin-left:1em;font-size:1.25em;color:#ff6351}
+@media(orientation:portrait){
+  #menu #lobby:has(#compare){padding-top:24vh}
+}
 #menu .launch{margin-top:1.2em;padding:1em 1.45em;background:#e82029;color:white;width:100%;font-size:1.05em;clip-path:polygon(0 0,100% 0,100% 72%,96% 100%,0 100%)}
 #menu .launch:hover{background:#fc3940;color:white}
 #menu .launch:focus-visible{outline-offset:-5px}
@@ -72,12 +78,18 @@ body:not(.playing) main{display:none}
   #menu p{margin:.5em 0 .7em}
 }
 #graphics{display:flex;align-items:center;margin-left:auto;margin-right:1em;font-size:max(12px,.77em);font-weight:bold;gap:.8em;background:#12161ad9;padding:.53em .75em;border:1px solid #ffffff3d}
-#quality{font:inherit;background:#262a31;color:white;border:0;padding:.35em;cursor:pointer}
-#quality:focus-visible{outline:2px solid white;outline-offset:3px}
-@media(max-width:750px){
+#graphics label{display:flex;align-items:center;gap:.45em}
+#graphics select{font:inherit;background:#262a31;color:white;border:0;padding:.35em;cursor:pointer}
+#graphics select:focus-visible{outline:2px solid white;outline-offset:3px}
+@media(max-width:925px){
   #menu header{flex-wrap:wrap;gap:.6em}
+  #graphics{margin-right:0;max-width:100%;flex-wrap:wrap}
+}
+@media(max-width:750px){
   #menu #light{margin-right:0}
   #graphics{order:3;margin:0 0 0 auto;justify-content:space-between}
+  #graphics label{font-size:clamp(10px,2.8vw,12px)}
+  #graphics select{max-width:45vw}
   #wordmark{width:8em}
   #wordmark div{font-size:.56em}
   #menu footer>span{font-size:min(2.42vw,12px);line-height:2.2}
@@ -99,3 +111,25 @@ body:not(.playing) main{display:none}
 #route-picker small{color:#ffa54c}
 #route-picker p,#route-picker span{color:#c6cbd3}
 #route-picker button:is(:hover,:focus-visible,[aria-pressed=true]){border-color:#ff9e32;background:#ffa32913;outline:1px solid #ff9e32}
+#menu.studio{user-select:none;background:linear-gradient(90deg,#090b10f7,#0b0d12ce 24%,transparent 53%),linear-gradient(0deg,#06090ec9,transparent 23%,transparent 85%,#06090e73)}
+#menu.studio #handling,#menu.studio #light{display:none}
+#menu.studio::before{content:"";position:absolute;inset:14% 0 19% 40%;cursor:grab;touch-action:none}
+#menu.studio:active::before{cursor:grabbing}
+#menu.studio>*{position:relative}
+#menu.studio #turntable{position:absolute;left:68%;top:79%;transform:translateX(-50%);align-items:center;gap:.45em;white-space:nowrap}
+#turntable:not([hidden]){display:flex}
+#menu #turntable button{padding:.75em 1.15em;border:1px solid #ffffff45;background:#0d0f15db;font-size:.81em;letter-spacing:.03em;min-height:40px}
+#menu #turntable button:hover,#menu #turntable button:focus-visible{background:#e52329;color:white}
+@media(max-aspect-ratio:1/1){
+  #menu.studio{justify-content:flex-start;background:linear-gradient(0deg,#090b10 35%,#090b10cc 55%,transparent 78%,#090b1066)}
+  #menu.studio header{position:absolute;inset:2.4vh 5vw auto}
+  #menu.studio #graphics{display:none}
+  #menu.studio #showroom{margin-top:calc(40vh + 30px);padding:.8em 0}
+  #menu.studio #specs{margin:1em 0}
+  #menu.studio #description{margin:.5em 0 1em}
+  #menu.studio footer{margin-top:auto}
+  #menu.studio::before{inset:10% 0 60%}
+  #menu.studio #turntable{left:50%;top:39%}
+  #menu #turntable button{min-height:30px}
+}
+@media(max-height:610px) and (orientation:landscape){#menu.studio #turntable{top:82%;left:68%}#menu #turntable button{min-height:26px;padding:.45em .8em}}

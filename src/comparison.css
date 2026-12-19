@@ -1,0 +1,9 @@
+#nature-view{position:fixed;bottom:4vh;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:max-content;max-width:94vw;background:#101419ed;border:1px solid #ffffff36;box-shadow:0 6px 24px #05090d42;padding:8px;gap:8px;font-size:clamp(12px,1vw,16px)}
+#nature-view :is(select,button){font:bold 1em Arial;padding:.85em 1em;border:0;transform:none;text-transform:none;color:white;background:#ffffff13;margin:0;cursor:pointer}
+#nature-view option{background:#12161a}
+#nature-view button:hover{background:#fff3}
+#nature-view button[aria-pressed=true]{background:white;color:#101419}
+#nature-view #apply{background:#e82029}
+#nature-view :focus-visible{outline:2px solid #ffbc73;outline-offset:2px;position:relative;z-index:1}
+#nature-view output{position:absolute;bottom:calc(100% + 8px);padding:10px 16px;background:#101419ed;color:white;text-align:center}
+@media(max-width:540px){#nature-view{width:300px;bottom:2vh}#nature-view select{width:100%}}
